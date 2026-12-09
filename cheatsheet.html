@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React interview cheat sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#16181d;--muted:#545b68;--line:#e1e5ea;--soft:#f4f7f9;--cyan:#087ea4;--tint:#e3f5fa;--code:#1c1f26;--codeink:#e6edf3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--soft);color:var(--ink);font:13px/1.45 Inter,system-ui,sans-serif}
+.page{max-width:1100px;margin:24px auto;background:var(--bg);padding:28px 32px;border:1px solid var(--line);border-radius:14px}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.1}
+h1{font-size:28px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--cyan);padding-bottom:10px;margin-bottom:14px}
+.top p{margin:4px 0 0;color:var(--muted)}
+.tools{display:flex;gap:8px}
+.tools a,.tools button{font:600 13px Inter,sans-serif;min-height:36px;padding:0 14px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.tools button{background:var(--cyan);border-color:var(--cyan);color:#fff}
+.grid{columns:3 300px;column-gap:22px}
+section{break-inside:avoid;margin:0 0 12px}
+h2{font-size:15px;color:var(--cyan);margin-bottom:4px}
+p{margin:0 0 4px}
+code{font:500 .92em "JetBrains Mono",ui-monospace,monospace;background:var(--tint);padding:0 4px;border-radius:3px}
+pre{margin:4px 0 2px;background:var(--code);color:var(--codeink);padding:7px 10px;border-radius:7px;font:11.5px/1.45 "JetBrains Mono",monospace;white-space:pre-wrap}
+.say{color:var(--muted);font-style:italic}
+.say::before{content:"Say: ";font-style:normal;font-weight:600;color:var(--ink)}
+dl{margin:0}
+dt{font-weight:600;margin-top:5px}
+dd{margin:0;color:var(--muted)}
+.tk dt{display:inline;margin:0}
+.tk dt::after{content:": "}
+.tk dd{display:inline}
+.tk dd::after{content:"";display:block;margin-bottom:3px}
+.box{background:var(--soft);border-left:3px solid var(--cyan);border-radius:0 8px 8px 0;padding:8px 10px}
+ul{margin:2px 0 0;padding-left:16px}
+li{margin:1px 0}
+@page{size:A4 landscape;margin:8mm}
+@media print{
+  body{background:#fff;font-size:9.6px}
+  .page{margin:0;padding:0;border:0;max-width:none}
+  .tools{display:none}
+  h1{font-size:20px}
+  h2{font-size:12px}
+  pre{font-size:9px;padding:5px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  code,.box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .grid{columns:3;column-gap:14px}
+  section{margin-bottom:6px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div>
+      <h1>React in one page</h1>
+      <p>The ideas worth being able to explain out loud. Each has a plain definition, a tiny example and a line you can say.</p>
+    </div>
+    <div class="tools"><a href="./">Back to the lesson</a><button type="button" onclick="print()">Print or save as PDF</button></div>
+  </div>
+
+  <div class="grid">
+    <section>
+      <h2>What React is</h2>
+      <p>A JavaScript library for building user interfaces out of small, reusable pieces called components. You describe what the screen should look like for the current data, and React updates the page for you when the data changes.</p>
+      <p class="say">React is declarative. I describe the UI for a given state and React handles updating the DOM.</p>
+    </section>
+
+    <section>
+      <h2>1. Components</h2>
+      <p>A function, named with a capital letter, that returns UI. Pages are built by nesting components.</p>
+<pre>function Badge() {
+  return &lt;span className="badge"&gt;New&lt;/span&gt;;
+}
+// use it like a tag: &lt;Badge /&gt;</pre>
+      <p class="say">Components let me break a design into reusable pieces, much like components in Figma or Framer.</p>
+    </section>
+
+    <section>
+      <h2>2. JSX</h2>
+      <p>HTML-like syntax inside JavaScript. Use <code>className</code> not <code>class</code>, return one outer element, and put JavaScript inside <code>{ }</code>.</p>
+<pre>&lt;h1&gt;Hello {user.name}&lt;/h1&gt;</pre>
+    </section>
+
+    <section>
+      <h2>3. Props</h2>
+      <p>Inputs passed from a parent to a child, like attributes on a tag. Read-only: the child never changes its props.</p>
+<pre>function Card({ title }) {
+  return &lt;h3&gt;{title}&lt;/h3&gt;;
+}
+&lt;Card title="Pricing" /&gt;</pre>
+      <p><code>children</code> is a special prop: whatever you put between the opening and closing tags.</p>
+      <p class="say">Props flow down, one way, from parent to child.</p>
+    </section>
+
+    <section>
+      <h2>4. State (useState)</h2>
+      <p>Data a component remembers that can change over time. Changing it with the setter makes React re-render that component.</p>
+<pre>const [count, setCount] = useState(0);
+setCount(count + 1);</pre>
+      <p class="say">Props are passed in. State is owned by the component.</p>
+    </section>
+
+    <section>
+      <h2>5. Events</h2>
+      <p>Pass a function to <code>onClick</code>, <code>onChange</code>, <code>onSubmit</code> and so on. Pass the function, don't call it.</p>
+<pre>&lt;button onClick={() =&gt; setOpen(true)}&gt;Open&lt;/button&gt;</pre>
+    </section>
+
+    <section>
+      <h2>6. Lists and keys</h2>
+      <p>Turn an array into elements with <code>.map()</code>. Give each item a stable, unique <code>key</code> (an id, not the index) so React can tell items apart when the list changes.</p>
+<pre>{todos.map(t =&gt; &lt;li key={t.id}&gt;{t.text}&lt;/li&gt;)}</pre>
+    </section>
+
+    <section>
+      <h2>7. Conditional rendering</h2>
+      <p>Show something only when a condition is true.</p>
+<pre>{isLoggedIn &amp;&amp; &lt;Avatar /&gt;}
+{isLoading ? &lt;Spinner /&gt; : &lt;Results /&gt;}</pre>
+    </section>
+
+    <section>
+      <h2>8. Forms (controlled inputs)</h2>
+      <p>The input's value lives in state, and every keystroke updates it. React is the single source of truth.</p>
+<pre>const [email, setEmail] = useState("");
+&lt;input value={email}
+  onChange={e =&gt; setEmail(e.target.value)} /&gt;</pre>
+    </section>
+
+    <section>
+      <h2>9. Effects (useEffect)</h2>
+      <p>Run code after the component appears on screen or after certain values change: fetching data, timers, subscriptions. The array says when it re-runs.</p>
+<pre>useEffect(() =&gt; {
+  document.title = `${count} clicks`;
+}, [count]);   // [] = run once on load</pre>
+      <p class="say">Effects are for syncing with things outside React.</p>
+    </section>
+
+    <section>
+      <h2>10. Lifting state up</h2>
+      <p>When two components need the same data, keep the state in their closest shared parent and pass it down as props, along with functions to change it.</p>
+    </section>
+
+    <section>
+      <h2>How React updates the page</h2>
+      <p>State or props change → React re-runs the component → compares the new result with the old one (the "virtual DOM") → changes only what's different on the real page.</p>
+    </section>
+
+    <section>
+      <h2>Rules of hooks</h2>
+      <p>Hooks are the functions starting with <code>use</code>. Call them only at the top level of a component, never inside if-statements or loops.</p>
+      <ul>
+        <li><code>useState</code> remember a value</li>
+        <li><code>useEffect</code> side effects</li>
+        <li><code>useRef</code> point at a DOM element, or keep a value without re-rendering</li>
+        <li><code>useContext</code> share data without passing props through every level</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>The wider toolkit (names to know)</h2>
+      <dl class="tk">
+        <dt>Node.js and npm</dt><dd>Run JavaScript on your computer and install libraries.</dd>
+        <dt>Vite</dt><dd>Fast starter and dev server for React projects.</dd>
+        <dt>Next.js</dt><dd>A framework built on React, adding routing, server rendering and more.</dd>
+        <dt>TypeScript</dt><dd>JavaScript with types, which catch mistakes early. Very common in React teams.</dd>
+        <dt>Tailwind / CSS Modules</dt><dd>Common ways to style components.</dd>
+        <dt>Storybook</dt><dd>A catalogue for building and reviewing components, often tied to a design system.</dd>
+      </dl>
+    </section>
+
+    <section class="box">
+      <h2>Likely questions, short answers</h2>
+      <dl>
+        <dt>Props vs state?</dt><dd>Props come from the parent and are read-only. State belongs to the component and can change.</dd>
+        <dt>Why keys in lists?</dt><dd>So React can match items between renders and update the right ones.</dd>
+        <dt>What triggers a re-render?</dt><dd>A change to the component's state, its props, or its parent re-rendering.</dd>
+        <dt>Why not just change a variable?</dt><dd>React doesn't watch plain variables. Only the state setter tells it to re-render.</dd>
+        <dt>How would you build a design system in React?</dt><dd>Small reusable components with clear props (variants, sizes), shared design tokens for colour and spacing, and documentation in something like Storybook.</dd>
+      </dl>
+    </section>
+  </div>
+</div>
+</body>
+</html>
