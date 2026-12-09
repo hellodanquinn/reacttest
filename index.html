@@ -133,13 +133,17 @@ pre{overflow-x:auto;background:var(--code);color:var(--codeink);padding:14px 16p
 <section class="next band">
   <div class="wrap">
     <div>
-      <h2>After step six</h2>
-      <p>This page runs React from the web so you can play without installing anything. Real projects run on your own computer with a build tool. The usual starting point today is Vite:</p>
+      <h2>Later, optional: React on your own computer</h2>
+      <p><b>You don't need to do anything here to follow the lesson.</b> Everything above runs in this page, so you can skip this section until you've finished all six steps.</p>
+      <p>Real React projects live on your own computer instead of a web page like this one. Two tools make that work:</p>
+      <p><b>Node.js</b> is a program that lets your computer run JavaScript outside a browser. You install it once from <code>nodejs.org</code>. It comes with <b>npm</b>, which downloads code libraries like React for you.</p>
+      <p><b>Vite</b> is a starter kit and preview server. One command creates a ready-made React project folder, and another opens it in your browser and refreshes it every time you save a file.</p>
+      <p>When you get there, these four commands typed into Terminal create and open a project:</p>
       <pre>npm create vite@latest my-app -- --template react
 cd my-app
 npm install
 npm run dev</pre>
-      <p class="small">Needs Node.js installed. The code you write in <code>src/App.jsx</code> looks just like the examples here, with real <code>import</code> lines at the top.</p>
+      <p class="small">In an interview, knowing that React projects are usually set up with Vite and run with Node.js is plenty. The code you'd write in <code>src/App.jsx</code> looks just like the examples here.</p>
     </div>
     <div>
       <h2>Small differences from a real project</h2>
