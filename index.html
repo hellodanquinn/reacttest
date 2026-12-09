@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React Basics Workbench</title>
+<meta name="claude:search" content="An interactive beginner lesson on React in six steps: components, props, state with useState, events, lists and effects. Each step pairs a short plain-language explanation with an editable code panel and a live preview that updates as you type, plus a small console and try-it tasks. Like a tutorial sandbox or code playground for learning React.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE everyday learning: calm, clear, a little playful in the live parts
+   IDEA a workbench: notes on the left, a live React sandbox on the right, like react.dev's sandboxes
+   PICTURE the running sandbox itself: dark code panel over a live preview and console
+   COLOUR white ground, near-black ink, React cyan leads, coral marks changes and errors
+   TYPE Space Grotesk titles, Inter text, JetBrains Mono code
+   LAYOUT laptop: step strip across the top, notes 5/12 beside a sticky sandbox 7/12; phone: notes, sandbox, tasks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121419);--ink:light-dark(#16181d,#e8ebf0);--muted:light-dark(#545b68,#a1a9b8);--line:light-dark(#e1e5ea,#2a2f38);--soft:light-dark(#f4f7f9,#1a1d24);--cyan:light-dark(#087ea4,#58c4dc);--tint:light-dark(#e3f5fa,#14323c);--coral:light-dark(#d93d3d,#ff7a6e);--code:#1c1f26;--codeink:#e6edf3}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+code{font:500 .9em "JetBrains Mono",ui-monospace,monospace;background:var(--tint);color:var(--ink);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+button{font:inherit}
+.band{padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--tint);padding-block:clamp(24px,3.5vw,44px) 0;border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(32px,4.4vw,48px)}
+header p{margin:10px 0 0;max-width:62ch;color:var(--muted)}
+nav{display:flex;gap:6px;margin-top:22px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;display:flex;align-items:center;gap:8px;padding:12px 16px;min-height:44px;border-radius:10px 10px 0 0;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav a:hover{background:color-mix(in srgb,var(--bg) 55%,transparent)}
+nav a[aria-current=page]{background:var(--bg);color:var(--cyan);box-shadow:0 1px 0 var(--bg)}
+nav a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+nav .n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font-size:12px}
+nav a.done .n{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+main{padding-block:clamp(24px,3.5vw,48px)}
+.lesson{display:grid;gap:clamp(24px,3vw,44px);grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}
+.notes h2{font-size:clamp(28px,3vw,38px);margin-bottom:6px}
+.sub{color:var(--cyan);font-weight:600;margin:0 0 14px}
+.notes p{margin:0 0 14px;max-width:64ch}
+.key{border-left:4px solid var(--cyan);background:var(--soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:18px 0}
+.key b{display:block;font-family:"Space Grotesk",sans-serif;margin-bottom:2px}
+h3{font-size:19px;margin:26px 0 10px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;padding:0;list-style:none}
+.flow li{background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:500}
+.flow li:not(:last-child)::after{content:"→";margin-left:12px;color:var(--cyan);font-weight:700}
+.flow li{display:flex;align-items:center}
+.flow li.hot{border-color:var(--coral);color:var(--coral)}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px}
+dt{font-weight:600}
+dd{margin:0;color:var(--muted)}
+.tasks{margin:0;padding:0;list-style:none;counter-reset:t}
+.tasks li{position:relative;padding:10px 0 10px 40px;border-top:1px solid var(--line)}
+.tasks li::before{counter-increment:t;content:counter(t);position:absolute;left:0;top:10px;width:26px;height:26px;border-radius:50%;background:var(--tint);color:var(--cyan);display:grid;place-items:center;font-weight:700;font-size:13px}
+.pager{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--cyan)}
+.btn.primary{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.btn[disabled]{opacity:.4;cursor:default}
+.bench{position:sticky;top:16px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg);box-shadow:0 1px 2px rgb(0 0 0/.06)}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;background:var(--code);color:#9aa4b2;font-size:13px}
+.bar .file{font:500 13px "JetBrains Mono",monospace;color:var(--codeink)}
+.bar .sp{flex:1}
+.bar button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #3a404c;background:transparent;color:var(--codeink);font-size:13px;cursor:pointer}
+.bar button:hover{border-color:#58c4dc}
+.edit{display:grid;grid-template-columns:auto minmax(0,1fr);background:var(--code);max-height:420px;overflow:auto}
+.gut{padding:14px 10px 14px 14px;text-align:right;color:#5d6675;font:14px/1.6 "JetBrains Mono",monospace;user-select:none;white-space:pre}
+textarea{display:block;width:100%;min-height:300px;border:0;outline:none;resize:none;overflow:hidden;padding:14px 16px 14px 4px;background:transparent;color:var(--codeink);font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;tab-size:2;white-space:pre;caret-color:#58c4dc}
+textarea:focus-visible{outline:none}
+.plabel{display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:13px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);background:var(--soft)}
+.dot{width:8px;height:8px;border-radius:50%;background:#2fb67c}
+.dot.bad{background:var(--coral)}
+.dot.flash{animation:fl .5s}
+@keyframes fl{from{transform:scale(2.2)}}
+@media(prefers-reduced-motion:reduce){.dot.flash{animation:none}}
+#preview{padding:20px 16px;min-height:200px}
+.con{border-top:1px solid var(--line);background:var(--soft)}
+.con summary{cursor:pointer;padding:10px 16px;font-size:13px;font-weight:600;color:var(--muted);min-height:40px}
+#log{margin:0;padding:0 16px 12px;font:13px/1.6 "JetBrains Mono",monospace;max-height:140px;overflow:auto;white-space:pre-wrap;color:var(--ink)}
+#log:empty::before{content:"Nothing logged yet. Use console.log(...) in the code.";color:var(--muted)}
+.err{border:1.5px solid var(--coral);color:var(--coral);background:color-mix(in srgb,var(--coral) 8%,var(--bg));border-radius:10px;padding:12px 14px;font:13px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap}
+.loading{color:var(--muted)}
+/* styles the example components use */
+#preview h2{font-size:26px;margin:0 0 10px}
+#preview h3{margin:4px 0 2px;font-size:18px}
+#preview p{margin:6px 0}
+#preview .row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+#preview .card{flex:1 1 170px;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+#preview .badge,#preview .tag{display:inline-block;background:var(--tint);color:var(--cyan);font-weight:600;font-size:13px;border-radius:999px;padding:3px 10px;margin:4px 6px 4px 0}
+#preview .big{font:700 52px/1 "Space Grotesk",sans-serif;margin:4px 0 12px;font-variant-numeric:tabular-nums}
+#preview button{min-height:40px;padding:0 14px;margin:4px 6px 4px 0;border-radius:9px;border:1.5px solid var(--cyan);background:var(--cyan);color:var(--bg);font-weight:600;cursor:pointer}
+#preview li button{min-height:32px;padding:0 10px;background:transparent;color:var(--cyan);font-size:13px}
+#preview input{font:16px Inter,sans-serif;padding:9px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;max-width:260px;margin:6px 8px 6px 0}
+#preview label{display:block;font-weight:600;font-size:14px}
+#preview ul{padding:0;list-style:none;margin:10px 0}
+#preview li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+#preview form{display:flex;flex-wrap:wrap;align-items:center}
+.next{background:var(--soft);border-top:1px solid var(--line)}
+.next .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding-block:clamp(28px,4vw,52px)}
+.next h2{font-size:28px;margin-bottom:10px}
+.next p{margin:0 0 10px}
+pre{overflow-x:auto;background:var(--code);color:var(--codeink);padding:14px 16px;border-radius:10px;font:14px/1.6 "JetBrains Mono",monospace;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+@media(max-width:999px){.lesson{grid-template-columns:minmax(0,1fr)}.bench{position:static}.notes .more{order:3}}
+@media(max-width:700px){.next .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav a{padding:10px 12px}dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:6px}.edit{max-height:360px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>React basics, hands on</h1>
+    <p>Six small steps from your first component to effects. Every example runs live: change the code on the right and the preview updates as you type.</p>
+    <nav id="nav" aria-label="Lesson steps"></nav>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap lesson">
+    <section class="notes" id="notes" aria-live="polite"></section>
+    <section class="bench" aria-label="Live sandbox">
+      <div class="bar"><span class="file">App.jsx</span><span id="edited"></span><span class="sp"></span><button id="reset" type="button">Reset code</button><button id="copy" type="button">Copy</button></div>
+      <div class="edit"><div class="gut" id="gut" aria-hidden="true">1</div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor"></textarea></div>
+      <div class="plabel"><span class="dot" id="dot"></span><span id="status">Preview</span></div>
+      <div id="preview"><p class="loading">Loading React and the JSX compiler…</p></div>
+      <details class="con" open><summary>Console</summary><pre id="log" style="background:none;color:inherit;border-radius:0;margin:0;padding-top:0"></pre></details>
+    </section>
+  </div>
+</main>
+
+<section class="next band">
+  <div class="wrap">
+    <div>
+      <h2>After step six</h2>
+      <p>This page runs React from the web so you can play without installing anything. Real projects run on your own computer with a build tool. The usual starting point today is Vite:</p>
+      <pre>npm create vite@latest my-app -- --template react
+cd my-app
+npm install
+npm run dev</pre>
+      <p class="small">Needs Node.js installed. The code you write in <code>src/App.jsx</code> looks just like the examples here, with real <code>import</code> lines at the top.</p>
+    </div>
+    <div>
+      <h2>Small differences from a real project</h2>
+      <p>Here, <code>useState</code>, <code>useEffect</code> and <code>useRef</code> are ready to use. In a project you write <code>import { useState } from "react";</code> first.</p>
+      <p>Each example must define a component called <code>App</code>. The sandbox draws <code>&lt;App /&gt;</code> for you, the same job <code>main.jsx</code> does in a Vite project.</p>
+      <p>Your edits are kept in this browser, per step. Reset code brings back the original.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const L = [
+{id:"components",name:"Components",title:"Components are functions that return UI",sub:"The building block of every React app",
+text:`<p>A <b>component</b> is a JavaScript function whose name starts with a capital letter and which returns what should appear on screen. You build a page by putting small components inside bigger ones, like boxes inside boxes.</p>
+<p>The HTML-looking code inside <code>return ( ... )</code> is called <b>JSX</b>. It is JavaScript that looks like HTML. Two differences to notice: you write <code>className</code> instead of <code>class</code>, and a component must return one outer element (here a <code>&lt;div&gt;</code>).</p>
+<p>Once a component exists you use it like a tag: <code>&lt;Badge /&gt;</code>. Write it twice and you get two copies.</p>`,
+key:"Write a function once, use it as a tag as often as you like.",
+flow:["function App()","returns JSX","React draws it on screen"],
+words:[["Component","A function that returns UI."],["JSX","HTML-like syntax inside JavaScript."],["Render","React turning your JSX into real page elements."]],
+tasks:["Change the heading text and watch the preview update.","Add a third <code>&lt;Badge /&gt;</code> inside the <code>div</code>.","Make a new component called <code>Footer</code> that returns a <code>&lt;p&gt;</code>, and use it at the bottom of <code>App</code>."],
+code:`// A component is a function that returns UI.
+function Badge() {
+  return <span className="badge">React learner</span>;
+}
+
+// App is the top component. It uses Badge twice.
+function App() {
+  return (
+    <div>
+      <h2>Hello, React</h2>
+      <p>This text comes from the App component.</p>
+      <Badge />
+      <Badge />
+    </div>
+  );
+}
+`},
+{id:"props",name:"Props",title:"Props pass information into a component",sub:"Same component, different content",
+text:`<p>A component on its own always shows the same thing. <b>Props</b> (short for properties) let the parent hand it different data each time, the way HTML attributes work: <code>&lt;ProjectCard title="Weather widget" /&gt;</code>.</p>
+<p>Inside the component, props arrive as one object. Writing <code>{ title, year, tag }</code> in the brackets pulls out each value by name. Curly braces in JSX mean "put a JavaScript value here", so <code>{title}</code> shows the title.</p>
+<p>Text props go in quotes. Anything else (numbers, true or false, lists) goes in curly braces: <code>year={2026}</code>. Props are read only: a component should never change the props it was given.</p>`,
+key:"Data flows down: parents give props, children read them.",
+flow:["Parent writes title=\"…\"","ProjectCard receives it","{title} shows it"],
+words:[["Props","The inputs a parent passes to a component."],["{ }","Curly braces drop a JavaScript value into JSX."],["Destructuring","Pulling named values out of an object: { title, year }."]],
+tasks:["Change one card's title and year.","Add a fourth <code>&lt;ProjectCard /&gt;</code> with your own details.","Add a new prop, <code>description</code>, and show it in a <code>&lt;p&gt;</code> inside the card."],
+code:`// ProjectCard reads three props.
+function ProjectCard({ title, year, tag }) {
+  return (
+    <div className="card">
+      <span className="tag">{tag}</span>
+      <h3>{title}</h3>
+      <p>Made in {year}</p>
+    </div>
+  );
+}
+
+// App passes different props to each copy.
+function App() {
+  return (
+    <div className="row">
+      <ProjectCard title="Weather widget" year={2026} tag="Learning" />
+      <ProjectCard title="Portfolio grid" year={2025} tag="Design" />
+      <ProjectCard title="Recipe finder" year={2026} tag="Side project" />
+    </div>
+  );
+}
+`},
+{id:"state",name:"State",title:"State is a component's memory",sub:"useState: values that change over time",
+text:`<p>Props come from outside. <b>State</b> is data a component keeps for itself and can change, like a count, whether a menu is open, or what someone typed.</p>
+<p><code>const [count, setCount] = useState(0);</code> gives you two things: the current value (<code>count</code>, starting at 0) and a function to change it (<code>setCount</code>). The square brackets just name them.</p>
+<p>The magic: when you call <code>setCount</code>, React runs the component function again with the new value and updates the screen. Never change state directly with <code>count = 5</code>; React would not notice. Notice that the two counters below keep separate counts: each copy of a component has its own state.</p>`,
+key:"Call the setter, React re-runs the component, the screen updates.",
+flow:["Click","setCount(count + 1)","React re-runs Counter","New number on screen"],hot:1,
+words:[["State","Data a component remembers between renders."],["Hook","A function starting with use, like useState, that adds React features."],["Re-render","React calling your component again to get fresh UI."]],
+tasks:["Make the Add button add 5 instead of 1.","Add a Subtract button that takes one away.","Change <code>useState(0)</code> to start at 10. Then add <code>console.log(\"render\", count)</code> above the return and watch the console as you click."],
+code:`function Counter() {
+  // count = current value, setCount = how to change it
+  const [count, setCount] = useState(0);
+
+  return (
+    <div className="card">
+      <p className="big">{count}</p>
+      <button onClick={() => setCount(count + 1)}>Add one</button>
+      <button onClick={() => setCount(0)}>Reset</button>
+    </div>
+  );
+}
+
+// Two counters, each with its own state.
+function App() {
+  return (
+    <div className="row">
+      <Counter />
+      <Counter />
+    </div>
+  );
+}
+`},
+{id:"events",name:"Events",title:"Events let people interact",sub:"onClick, onChange and friends",
+text:`<p>You respond to clicks, typing and other actions by passing a function to a prop such as <code>onClick</code> or <code>onChange</code>. React calls that function when the event happens.</p>
+<p>Pass the function, don't call it: <code>onClick={handleClick}</code> or <code>onClick={() =&gt; setLiked(!liked)}</code>. Writing <code>onClick={handleClick()}</code> would run it straight away, during drawing.</p>
+<p>The text box below is a <b>controlled input</b>: its <code>value</code> comes from state, and every keystroke calls <code>setName</code>. React state is the single source of truth, so the greeting always matches what's typed.</p>`,
+key:"Pass a function to onSomething; inside it, update state.",
+flow:["You type","onChange fires","setName(value)","Greeting updates"],hot:2,
+words:[["Event handler","A function React runs when something happens."],["event.target.value","What's currently in the input."],["Controlled input","An input whose value lives in state."]],
+tasks:["Show the name in capitals using <code>name.toUpperCase()</code>.","Add a Clear button that sets the name back to an empty string.","Log each keystroke with <code>console.log(event.target.value)</code> inside <code>handleChange</code>."],
+code:`function App() {
+  const [name, setName] = useState("");
+  const [liked, setLiked] = useState(false);
+
+  // Runs on every keystroke
+  function handleChange(event) {
+    setName(event.target.value);
+  }
+
+  return (
+    <div className="card">
+      <label>
+        Your name
+        <input value={name} onChange={handleChange} placeholder="Type here" />
+      </label>
+      <p>Hello, {name || "stranger"}!</p>
+      <button onClick={() => setLiked(!liked)}>
+        {liked ? "Liked ♥" : "Like"}
+      </button>
+    </div>
+  );
+}
+`},
+{id:"lists",name:"Lists",title:"Lists turn arrays into UI",sub:"map() and the key prop",
+text:`<p>Most apps show lists: messages, products, tasks. In React you keep the data in an array and use JavaScript's <code>.map()</code> to turn each item into JSX.</p>
+<p>Each item in a list needs a <code>key</code>: a value that's unique and stays the same for that item, usually an id. React uses keys to know which item is which when the list changes. Avoid using the position in the list as the key when items can be added or removed.</p>
+<p>To change a list in state, make a new array rather than editing the old one: <code>[...items, newItem]</code> adds, and <code>items.filter(...)</code> removes.</p>`,
+key:"Data in an array, map it to JSX, give each item a stable key.",
+flow:["Array of items",".map() each one","<li key={item.id}>","List on screen"],
+words:[["map()","Makes a new array by transforming each item."],["key","A stable, unique id for each list item."],["filter()","Makes a new array keeping only items that pass a test."]],
+tasks:["Add a fourth starting item to the array.","Change the count line to say \"1 item\" when there's exactly one.","Add a Clear all button that sets <code>items</code> to an empty array, and show \"Nothing here yet\" when the list is empty."],
+code:`function App() {
+  const [items, setItems] = useState([
+    { id: 1, text: "Learn components" },
+    { id: 2, text: "Pass some props" },
+    { id: 3, text: "Try useState" },
+  ]);
+  const [draft, setDraft] = useState("");
+
+  function addItem(event) {
+    event.preventDefault(); // stop the form reloading the page
+    if (!draft.trim()) return;
+    setItems([...items, { id: Date.now(), text: draft }]);
+    setDraft("");
+  }
+
+  function removeItem(id) {
+    setItems(items.filter((item) => item.id !== id));
+  }
+
+  return (
+    <div className="card">
+      <form onSubmit={addItem}>
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="New item" />
+        <button>Add</button>
+      </form>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>
+            {item.text}
+            <button onClick={() => removeItem(item.id)}>Remove</button>
+          </li>
+        ))}
+      </ul>
+      <p>{items.length} items</p>
+    </div>
+  );
+}
+`},
+{id:"effects",name:"Effects",title:"Effects connect to the world outside",sub:"useEffect: timers, data, subscriptions",
+text:`<p>Components should mostly just turn data into UI. Some jobs happen outside that: starting a timer, fetching data, listening to the window. Those go in <b>useEffect</b>, which runs <i>after</i> React has updated the screen.</p>
+<p>The array at the end, <code>[running]</code>, lists the <b>dependencies</b>. React runs the effect again only when one of them changes. An empty array <code>[]</code> means "run once when the component appears".</p>
+<p>If an effect starts something, return a <b>cleanup</b> function that stops it. React calls it before running the effect again, and when the component disappears. Press Start and Pause and watch the console to see the order.</p>`,
+key:"Effects run after render; dependencies say when; cleanup undoes.",
+flow:["Render finishes","Effect runs","running changes","Cleanup, then effect again"],hot:3,
+words:[["Side effect","Work that reaches outside the component."],["Dependencies","Values that decide when an effect re-runs."],["Cleanup","A function returned from an effect to undo it."]],
+tasks:["Make the timer count in steps of 2.","Add a second effect with <code>[]</code> that logs \"Timer appeared\" once.","Remove the <code>return () =&gt; clearInterval(id)</code> line, press Start and Pause a few times, and watch what goes wrong. Then put it back."],
+code:`function Timer() {
+  const [seconds, setSeconds] = useState(0);
+  const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    console.log("effect: running is", running);
+    if (!running) return;
+
+    const id = setInterval(() => {
+      setSeconds((s) => s + 1);
+    }, 1000);
+
+    // Cleanup: stop the old timer
+    return () => {
+      console.log("cleanup: stop timer");
+      clearInterval(id);
+    };
+  }, [running]); // re-run only when running changes
+
+  return (
+    <div className="card">
+      <p className="big">{seconds}s</p>
+      <button onClick={() => setRunning(!running)}>
+        {running ? "Pause" : "Start"}
+      </button>
+      <button onClick={() => setSeconds(0)}>Reset</button>
+    </div>
+  );
+}
+
+function App() {
+  return <Timer />;
+}
+`}
+];
+
+const $ = (id) => document.getElementById(id);
+const nav = $("nav"), notes = $("notes"), ta = $("code"), gut = $("gut"), pv = $("preview"), log = $("log"), dot = $("dot"), status = $("status");
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }, del(k){ try { localStorage.removeItem(k); } catch(e){} } };
+let seen = []; try { seen = JSON.parse(store.get("rb-seen") || "[]"); } catch(e){}
+let cur = 0, root = null, ready = false, timer = null, runId = 0;
+
+function drawNav(){
+  nav.innerHTML = L.map((l,i)=>`<a href="#${l.id}" class="${seen.includes(l.id)?"done":""}" ${i===cur?'aria-current="page"':""}><span class="n">${seen.includes(l.id)?"✓":i+1}</span>${l.name}</a>`).join("");
+  nav.querySelector("[aria-current]")?.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+function drawNotes(){
+  const l = L[cur];
+  notes.innerHTML = `<h2>${l.title}</h2><p class="sub">${l.sub}</p>${l.text}
+  <div class="key"><b>Key idea</b>${l.key}</div>
+  <h3>What happens</h3><ol class="flow">${l.flow.map((f,i)=>`<li class="${i===l.hot?"hot":""}">${f.replace(/</g,"&lt;")}</li>`).join("")}</ol>
+  <h3>Words to know</h3><dl>${l.words.map(w=>`<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join("")}</dl>
+  <h3>Try it</h3><ol class="tasks">${l.tasks.map(t=>`<li>${t}</li>`).join("")}</ol>
+  <div class="pager"><button class="btn" id="prev" ${cur===0?"disabled":""}>Previous</button><button class="btn primary" id="nextb" ${cur===L.length-1?"disabled":""}>${cur<L.length-1?"Next: "+L[cur+1].name:"Last step"}</button></div>`;
+  $("prev").onclick = () => go(cur-1, true);
+  $("nextb").onclick = () => go(cur+1, true);
+}
+function gutter(){
+  const n = ta.value.split("\n").length;
+  gut.textContent = Array.from({length:n},(_, i)=>i+1).join("\n");
+  ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px";
+}
+function editedMark(){ $("edited").textContent = ta.value !== L[cur].code ? "· edited" : ""; }
+function go(i, scroll){
+  i = Math.max(0, Math.min(L.length-1, i));
+  if (location.hash !== "#"+L[i].id) { location.hash = L[i].id; return; }
+  cur = i;
+  if (!seen.includes(L[i].id)) { seen.push(L[i].id); store.set("rb-seen", JSON.stringify(seen)); }
+  drawNav(); drawNotes();
+  ta.value = store.get("rb-code-"+L[i].id) ?? L[i].code;
+  gutter(); editedMark(); log.textContent = "";
+  if (root) { root.unmount(); root = null; }
+  run();
+  if (scroll) document.querySelector("main").scrollIntoView({behavior:"smooth"});
+}
+function fromHash(){ const i = L.findIndex(l=>"#"+l.id===location.hash); go(i<0?0:i, false); }
+
+const fakeConsole = { log:(...a)=>{ log.textContent += a.map(x=>typeof x==="string"?x:JSON.stringify(x)).join(" ") + "\n"; const lines = log.textContent.split("\n"); if (lines.length>80) log.textContent = lines.slice(-80).join("\n"); log.scrollTop = log.scrollHeight; } };
+fakeConsole.warn = fakeConsole.error = fakeConsole.info = fakeConsole.log;
+
+function showError(kind, msg){
+  if (root) { root.unmount(); root = null; }
+  pv.innerHTML = ""; const d = document.createElement("div"); d.className = "err"; d.textContent = kind + "\n" + msg; pv.appendChild(d);
+  dot.className = "dot bad"; status.textContent = "Fix the error to see the preview";
+}
+function run(){
+  if (!ready) return;
+  let App;
+  try {
+    const out = Babel.transform(ta.value, {presets:["react"], sourceType:"script"}).code;
+    App = new Function("React","useState","useEffect","useRef","console", out + "\n;return typeof App !== 'undefined' ? App : null;")(React, React.useState, React.useEffect, React.useRef, fakeConsole);
+  } catch(e) { showError("Code error", String(e.message).replace(/^unknown: /,"")); return; }
+  if (typeof App !== "function") { showError("Missing App", "Define a component called App, for example:\nfunction App() { return <p>Hi</p>; }"); return; }
+  if (!root) { pv.innerHTML = ""; root = ReactDOM.createRoot(pv); }
+  runId++;
+  root.render(React.createElement(Boundary, {key:runId}, React.createElement(App)));
+  dot.className = "dot"; void dot.offsetWidth; dot.className = "dot flash";
+  status.textContent = "Live preview, updates as you type";
+}
+let Boundary;
+
+ta.addEventListener("input", () => {
+  gutter(); editedMark();
+  if (ta.value === L[cur].code) store.del("rb-code-"+L[cur].id); else store.set("rb-code-"+L[cur].id, ta.value);
+  clearTimeout(timer); timer = setTimeout(run, 350);
+});
+ta.addEventListener("keydown", (e) => {
+  if (e.key === "Tab" && !e.shiftKey) {
+    e.preventDefault();
+    const s = ta.selectionStart, en = ta.selectionEnd;
+    ta.setRangeText("  ", s, en, "end");
+    ta.dispatchEvent(new Event("input"));
+  }
+});
+$("reset").onclick = () => { ta.value = L[cur].code; store.del("rb-code-"+L[cur].id); gutter(); editedMark(); log.textContent = ""; if (root) { root.unmount(); root = null; } run(); };
+$("copy").onclick = async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(ta.value); b.textContent = "Copied"; } catch(err) { ta.select(); b.textContent = "Press Ctrl+C"; } setTimeout(()=>b.textContent="Copy", 1600); };
+addEventListener("hashchange", fromHash);
+fromHash();
+
+function load(urls){
+  return new Promise((res, rej) => {
+    const tryAt = (k) => {
+      if (k >= urls.length) return rej(new Error("Could not load " + urls[0]));
+      const s = document.createElement("script"); s.src = urls[k]; s.onload = res; s.onerror = () => { s.remove(); tryAt(k+1); };
+      document.body.appendChild(s);
+    };
+    tryAt(0);
+  });
+}
+const cdn = (p) => ["https://unpkg.com/"+p, "https://cdn.jsdelivr.net/npm/"+p];
+(async () => {
+  try {
+    status.textContent = "Loading React…";
+    await load(["https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js", ...cdn("react@18.3.1/umd/react.production.min.js")]);
+    await load(["https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js", ...cdn("react-dom@18.3.1/umd/react-dom.production.min.js")]);
+    status.textContent = "Loading the JSX compiler…";
+    await load(cdn("@babel/standalone@7.24.7/babel.min.js"));
+    Boundary = class extends React.Component {
+      constructor(p){ super(p); this.state = {err:null}; }
+      static getDerivedStateFromError(err){ return {err}; }
+      componentDidCatch(err){ dot.className = "dot bad"; status.textContent = "Something broke while running"; }
+      render(){ return this.state.err ? React.createElement("div", {className:"err"}, "Runtime error\n" + this.state.err.message) : this.props.children; }
+    };
+    ready = true; run();
+  } catch(e) { showError("Couldn't load React", "Check your connection and reload the page.\n" + e.message); }
+})();
+}
+</script>
+</body>
+</html>

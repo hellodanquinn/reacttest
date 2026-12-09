@@ -1,0 +1,4 @@
+# Netlify settings: no build step, serve the files in this folder as-is.
+[build]
+  publish = "."
+  command = ""
